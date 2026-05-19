@@ -1,5 +1,5 @@
 """
-Final version:
+compute_concentration.py — CORRECTED VERSION
 Equity as Strategy: Integrating Socioeconomic Impact into Space Investment
 and Commercialization
 
@@ -45,8 +45,9 @@ import matplotlib
 matplotlib.use("Agg")  # non-interactive backend for reproducibility
 import matplotlib.pyplot as plt
 
+# ------------------------------------------------------------------
 # 1. Load data
-
+# ------------------------------------------------------------------
 df = pd.read_csv("space_rounds_labeled (2).csv")
 
 # Keep only rows with disclosed funding amounts
@@ -57,20 +58,21 @@ print(f"Rounds with disclosed amounts: {len(df_clean)} "
       f"({len(df_clean)/len(df)*100:.1f}%)")
 print(f"Rounds excluded (no amount): {len(df) - len(df_clean)}")
 
-
+# ------------------------------------------------------------------
 # 2. Aggregate by raw BryceTech subsector label — NO remapping
-
+# ------------------------------------------------------------------
 sector_totals = (
     df_clean.groupby("subsector_primary")["money_raised_usd"]
     .sum()
-    .sort_values()          #ascending for Lorenz curve
+    .sort_values()          # ascending for Lorenz curve
 )
 
 n_subsectors = len(sector_totals)
 print(f"\nUnique subsectors (BryceTech taxonomy): {n_subsectors}")
 
-
+# ------------------------------------------------------------------
 # 3. Concentration metrics
+# ------------------------------------------------------------------
 x = sector_totals.to_numpy(dtype=float)
 n = len(x)
 
@@ -85,9 +87,9 @@ hhi = np.sum(shares ** 2)
 top2_share = sector_totals.tail(2).sum() / x.sum()
 top2_names = sector_totals.tail(2).index.tolist()
 
-
+# ------------------------------------------------------------------
 # 4. Print results (matches Table 2 and Table 3 of paper)
-
+# ------------------------------------------------------------------
 print("\nSector totals (Table 2 of paper):")
 print(sector_totals.to_frame("sector_total_usd").to_string())
 print(f"\nTotal disclosed capital: ${x.sum():,.0f}")
@@ -97,16 +99,17 @@ print(f"HHI                      : {hhi:.4f}")
 print(f"Top-2 share              : {top2_share:.2%}")
 print(f"Top-2 subsectors         : {top2_names}")
 
-
+# ------------------------------------------------------------------
 # 5. Save sector totals
-
+# ------------------------------------------------------------------
 sector_totals.reset_index().rename(
     columns={"money_raised_usd": "sector_total_usd"}
 ).to_csv("sector_totals.csv", index=False)
 print("\nSaved: sector_totals.csv")
 
+# ------------------------------------------------------------------
 # 6. Lorenz curve
-
+# ------------------------------------------------------------------
 cumvals   = np.cumsum(np.sort(x))
 cumvals   = np.insert(cumvals, 0, 0)
 cumshare  = cumvals / cumvals[-1]
